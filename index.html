@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لمّة وهمّة</title>
+<meta name="claude:search" content="لعبة أسئلة عربية للسهرة بين فريقين أحمر وأزرق، مع مؤقت ووسائل مساعدة وأصوات. A two-team Arabic trivia board game with timers, lifelines and sounds.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4efff;--card:#fff;--ink:#241644;--hot:#ffc53d;--a:#c62845;--b:#1f5fd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d1138;--card:#2e1d55;--ink:#fff6e0;--a:#ff6b81;--b:#6ea8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;text-align:center}
+main,nav{max-width:640px;margin:auto;padding:8px 14px}
+nav{display:flex;justify-content:space-between}
+h1{font-size:3.4rem;line-height:1;margin:14px 0;transform:rotate(-5deg)}h1 i{font-style:normal;color:var(--hot);text-shadow:1px 1px #241644}
+button,input{font:inherit;border:0;border-radius:14px;padding:9px 13px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;font-weight:800}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot)}
+input{width:100%;margin:5px 0;border:2px solid var(--a)}
+.go{background:var(--hot);color:#241644;width:100%;margin-top:10px;font-size:1.2rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.team{flex:1;background:var(--card);border-radius:18px;padding:6px;border:3px solid transparent}.team b{display:block;font-size:2rem}
+.t0{color:var(--a)}.t1{color:var(--b)}.on{border-color:currentColor}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.board button{font-size:1.4rem}
+.board .w0{background:var(--a);color:var(--bg);opacity:1}.board .w1{background:var(--b);color:var(--bg);opacity:1}
+.q,.box{font-size:1.5rem;background:var(--card);border-radius:22px;padding:20px 14px;margin:12px 0}.box{font-size:1.1rem}
+.time{font-size:2.8rem;font-weight:800;border:4px solid var(--hot);border-radius:50%;width:110px;margin:auto}
+.low{border-color:var(--a);color:var(--a);animation:p 1s infinite}@keyframes p{50%{transform:scale(1.08)}}
+.sel{background:var(--hot);color:#241644}
+.c{position:fixed;top:-10px;width:9px;height:14px;animation:f 2.5s linear forwards;pointer-events:none}@keyframes f{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.low,.c{animation:none}.c{display:none}}
+body{font-size:14px}h1{font-size:2.2rem;margin:6px 0}h2{font-size:1.2rem;margin:6px 0}button,input{padding:6px 10px}.go{font-size:1rem}.q{font-size:1.15rem;padding:12px;margin:8px 0}.box{font-size:.95rem}.board{gap:5px;margin:8px 0}.board button{font-size:1rem}.team b{font-size:1.4rem}.time{font-size:1.6rem;width:66px}
+@media(orientation:portrait) and (max-width:700px){body.game-mode{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;overflow:auto;transform-origin:0 0;transform:rotate(90deg)}body:not(.game-mode){min-height:100dvh;overflow:auto}}
+.play{display:block;width:min(100%,360px);margin:6px auto;background:var(--hot);color:#241644;font-size:1.5rem;border-radius:40px;box-shadow:0 5px 0 #a87400}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.cards button{font-size:.9rem;padding:12px 4px;color:#fff}.cards button:nth-child(1){background:#b8243f}.cards button:nth-child(2){background:#1d55bd}.cards button:nth-child(3){background:#6c3fc4}.cards button:nth-child(4){background:#3d2a6b}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.how div{background:var(--card);border-radius:16px;padding:8px 4px}.how b{font-size:1.3rem;color:var(--b)}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.answers button{min-height:54px;border:2px solid #d9d2ed;background:var(--card);font-size:1rem}.answers button.correct{background:#198754;color:white}.answers button.wrong{background:#b8243f;color:white}.challenge-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.challenge-time{font-size:2.3rem;font-weight:800;color:var(--a)}
+</style></head><body>
+<nav><button id="menu">☰ القائمة</button><span><button id="mute">🔊</button> <button id="full">⛶</button></span></nav>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const CATS=['جغرافيا','رياضة','إسلاميات'],PTS=[200,400,600],SEC=[30,45,60];
+const HELP={dbl:'دبلها ×2',swap:'تغيير السؤال',call:'اتصال أو جمهور',hint:'تلميح',two:'محاولتين'};
+const Q=[
+[
+[['ما عاصمة اليابان؟','طوكيو','أوساكا','كيوتو','هيروشيما'],['ما أكبر محيط في العالم؟','المحيط الهادئ','الأطلسي','الهندي','المتجمد الشمالي'],['ما عاصمة المغرب؟','الرباط','الدار البيضاء','مراكش','فاس'],['في أي قارة تقع معظم أراضي مصر؟','أفريقيا','آسيا','أوروبا','أمريكا الجنوبية']],
+[['ما أصغر دولة في العالم مساحةً؟','الفاتيكان','موناكو','سان مارينو','مالطا'],['ما المضيق الفاصل بين المغرب وإسبانيا؟','مضيق جبل طارق','مضيق هرمز','مضيق باب المندب','مضيق البوسفور'],['ما عاصمة أستراليا؟','كانبرا','سيدني','ملبورن','بيرث'],['ما أعلى قمة جبلية فوق سطح البحر؟','إفرست','كليمنجارو','مون بلان','K2']],
+[['ما عاصمة كازاخستان؟','أستانا','ألماتي','طشقند','بيشكك'],['ما أعمق بحيرة في العالم؟','بايكال','فيكتوريا','سوبيريور','تنجانيقا'],['ما الدولة المحاطة بالكامل بأراضي جنوب أفريقيا؟','ليسوتو','إسواتيني','بوتسوانا','ناميبيا'],['ما أطول سلسلة جبال على اليابسة؟','الأنديز','الهيمالايا','الألب','الروكي']]
+],
+[
+[['كم لاعباً في فريق كرة القدم داخل الملعب؟','11','9','10','12'],['كم لاعباً في فريق كرة السلة داخل الملعب؟','5','6','7','4'],['كل كم سنة تقام كأس العالم لكرة القدم؟','4','2','3','5'],['ما الرياضة التي تُلعب بمضرب وريشة؟','الريشة الطائرة','التنس','الإسكواش','البيسبول']],
+[['من أكثر منتخب فاز بكأس العالم للرجال؟','البرازيل','ألمانيا','إيطاليا','الأرجنتين'],['كم حلقة في شعار الألعاب الأولمبية؟','5','4','6','7'],['من فاز بكأس العالم 2022؟','الأرجنتين','فرنسا','كرواتيا','البرازيل'],['كم لاعباً لفريق الكرة الطائرة داخل الملعب؟','6','5','7','8']],
+[['أي دولة استضافت أول كأس عالم لكرة القدم؟','الأوروغواي','البرازيل','إيطاليا','فرنسا'],['كم طول سباق الماراثون بالكيلومتر تقريباً؟','42.2','40','45','38.5'],['ما أول منتخب عربي يبلغ نصف نهائي كأس العالم؟','المغرب','السعودية','تونس','الجزائر'],['أي مدينة استضافت أول أولمبياد حديث عام 1896؟','أثينا','باريس','لندن','روما']]
+],
+[
+[['كم عدد أركان الإسلام؟','5','4','6','7'],['ما شهر الصيام المفروض؟','رمضان','شعبان','شوال','محرّم'],['ما أول سورة في ترتيب المصحف؟','الفاتحة','البقرة','العلق','الناس'],['ما قبلة المسلمين في الصلاة؟','الكعبة المشرفة','المسجد الأقصى','المسجد النبوي','جبل عرفة']],
+[['كم عدد سور القرآن الكريم؟','114','110','120','99'],['ما أطول سورة في القرآن؟','البقرة','آل عمران','النساء','الأعراف'],['من أول مؤذن في الإسلام؟','بلال بن رباح','أبو هريرة','عمار بن ياسر','أنس بن مالك'],['من النبي الذي التقمه الحوت؟','يونس عليه السلام','أيوب عليه السلام','نوح عليه السلام','يوسف عليه السلام']],
+[['ما أقصر سورة في القرآن؟','الكوثر','الإخلاص','العصر','النصر'],['ما السورة التي لا تبدأ بالبسملة؟','التوبة','الأنفال','يس','محمد'],['في أي سورة وردت البسملة مرتين؟','النمل','النحل','النور','القصص'],['من أول الخلفاء الراشدين؟','أبو بكر الصديق','عمر بن الخطاب','عثمان بن عفان','علي بن أبي طالب']]
+]];
+const $=document.getElementById('app'),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=load('lw3-game',null),used=load('lw-used',[]),stats=load('lw-stats',{games:0,red:0,blue:0}),tick,quiet=false,ac;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function beep(...f){if(quiet)return;try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function party(){for(let i=0;i<50;i++){const d=document.createElement('div');d.className='c';d.style.cssText=`left:${Math.random()*100}%;background:hsl(${i*47},85%,60%);animation-delay:${Math.random()}s`;document.body.append(d);setTimeout(()=>d.remove(),3600)}}
+document.addEventListener('click',e=>{if(e.target.closest('button'))beep(440)});
+mute.onclick=()=>{quiet=!quiet;mute.textContent=quiet?'🔇':'🔊'};
+full.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+menu.onclick=()=>{document.body.classList.remove('game-mode');clearInterval(tick);$.innerHTML=`<div class="box"><b>إحصائيات هالجهاز</b><br>ألعاب: ${stats.games}، فوز الأحمر: ${stats.red}، فوز الأزرق: ${stats.blue}</div>
+<div class="box"><b>من نحن</b><br>المطوّر: عبد اللطيف الكردي</div>
+<div class="box"><b>تواصل معنا</b><br><span dir="ltr">a44938976@gmail.com<br>+963 991 611 762</span></div><button class="go" id="back">رجوع</button>`;back.onclick=()=>S?(S.cur?ask():board()):home()};
+const logo='<h1>لمّ<i>ة</i><br>وهمّ<i>ة</i></h1>';
+function home(){document.body.classList.remove('game-mode');clearInterval(tick);S=null;keep('lw3-game',0);
+$.innerHTML=emblem+'<button class="play" id="play">◀ العب</button><p>اللمّة عليكم والهمّة علينا</p><div class="cards"><button id="so">👥<br>لعبة اجتماعية</button><button id="el">📱<br>لعبة إلكترونية</button><button id="st">🏆<br>نتائجي</button><button id="in">👤<br>دخول</button></div><button class="go" id="challengeBtn">⚡ تحدي الثلاثين</button><button class="go" id="bacBtn">🎓 مع البكالوريا</button><h2>كيف تلعبون؟</h2><div class="how" style="grid-template-columns:repeat(3,1fr)"><div><b>١</b><br>نقّوا الفئات</div><div><b>٢</b><br>انقسموا فريقين</div><div><b>٣</b><br>جاوبوا واربحوا</div></div><h2>وسائل المساعدة</h2><p>كل فريق بينقّي ٣ قبل ما يبلّش</p><div class="how"><div><b>×2</b><br>دبلها<br><small>نقاط السؤال بتتضاعف</small></div><div><b>🔄</b><br>تغيير السؤال<br><small>سؤال تاني بنفس الفئة والنقاط</small></div><div><b>📞</b><br>اتصال أو جمهور<br><small>المؤقت بيوقف لتسألوا حدا</small></div><div><b>💡</b><br>تلميح<br><small>أول حرف وطول الجواب</small></div><div><b>✔✔</b><br>محاولتين<br><small>إلكم جوابين بدل واحد</small></div></div>';play.onclick=so.onclick=create;el.onclick=elec;st.onclick=()=>menu.onclick();document.getElementById('in').onclick=signin;challengeBtn.onclick=challengeIntro;bacBtn.onclick=bacIntro}
+function elec(){$.innerHTML='<h2>لعبة إلكترونية</h2><button class="go" id="mk">إنشاء لعبة</button><button class="go" id="sh">مشاركة اللعبة</button><button id="back">رجوع</button>';mk.onclick=create;sh.onclick=share;back.onclick=home}
+function create(){const d={names:['الفريق الأحمر','الفريق الأزرق'],cats:[0,1,2]};
+$.innerHTML=`<h2>إنشاء لعبة</h2>${[0,1].map(i=>`<input id="n${i}" value="${d.names[i]}" maxlength="18" aria-label="${d.names[i]}" style="border-color:var(--${i?'b':'a'})">`).join('')}
+<h2>اختيار الألعاب</h2><div class="row">${CATS.map((c,i)=>`<button class="sel" data-c="${i}" aria-pressed="true">${c}</button>`).join('')}</div><button class="go" id="next">التالي</button><button id="back">رجوع</button>`;
+$.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.classList.toggle('sel'));next.disabled=!$.querySelector('[data-c].sel')});
+back.onclick=home;
+next.onclick=()=>{d.names=[n0.value.trim()||'الأحمر',n1.value.trim()||'الأزرق'];d.cats=[...$.querySelectorAll('[data-c].sel')].map(b=>+b.dataset.c);helps(d)}}
+function helps(d){$.innerHTML=`<h2>اختيار المساعدات</h2><p>٣ لكل فريق</p>${[0,1].map(i=>`<h3 class="t${i}">${esc(d.names[i])}</h3><div class="row" data-t="${i}">${Object.entries(HELP).map(([k,v],n)=>`<button data-h="${k}" class="${n<3?'sel':''}">${v}</button>`).join('')}</div>`).join('')}<button class="go" id="start">ابدأ اللعب</button><button id="back">رجوع</button>`;
+$.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{b.classList.toggle('sel');start.disabled=[...$.querySelectorAll('[data-t]')].some(r=>r.querySelectorAll('.sel').length!=3)});
+back.onclick=create;
+start.onclick=()=>{const cells=[];d.cats.forEach(c=>Q[c].forEach((list,l)=>{const all=list.map((_,i)=>c+'-'+l+'-'+i);let free=all.filter(k=>!used.includes(k));if(free.length<2){used=used.filter(k=>!all.includes(k));free=all}mix(free).slice(0,2).forEach((k,n)=>cells.push({k,c,l,n,w:null}))}));
+S={names:d.names,cats:d.cats,score:[0,0],turn:0,cells,help:[0,1].map(i=>[...$.querySelectorAll(`[data-t="${i}"] .sel`)].map(b=>b.dataset.h)),cur:null};board()}}
+
+function challengeIntro(){document.body.classList.remove('game-mode');clearInterval(tick);$.innerHTML=`<h2>⚡ تحدي الثلاثين</h2><div class="box">أسئلة مختلطة من جميع الفئات المتاحة، تتدرج من السهل إلى الأصعب.<br><b>لكل فريق 30 ثانية</b> للإجابة عن أكبر عدد ممكن من الأسئلة.<br>كل إجابة صحيحة = نقطة، والخاطئة = صفر.</div><div class="box">يلعب الفريقان بالتناوب، وبنفس المدة. الفريق صاحب أكبر عدد من الإجابات الصحيحة يفوز.</div><button class="go" id="beginChallenge">ابدأ التحدي</button><button id="back">رجوع</button>`;beginChallenge.onclick=startChallenge;back.onclick=home}
+function startChallenge(){const pool=[0,1,2].flatMap(level=>mix(Q.flatMap(category=>category[level])));CH={pool,team:0,correct:[0,0],answered:[0,0],left:30,idx:0,locked:false};challengeTurn()}
+let CH=null;
+function challengeTurn(){document.body.classList.add('game-mode');clearInterval(tick);if(CH.team>1)return challengeResult();CH.left=30;CH.idx=0;CH.locked=false;showChallengeQuestion();tick=setInterval(()=>{CH.left--;const t=document.getElementById('chTime');if(t)t.textContent=CH.left;if(CH.left<=0){clearInterval(tick);CH.team++;if(CH.team===1){CH.idx=0;setTimeout(challengeTurn,500)}else challengeResult()}},1000)}
+function showChallengeQuestion(){if(CH.left<=0)return;const item=CH.pool[CH.idx%CH.pool.length];const [q,correct,...wrong]=item;const opts=mix([correct,...wrong]);$.innerHTML=`<div class="challenge-head"><b>${CH.team===0?'🔴 الفريق الأحمر':'🔵 الفريق الأزرق'}</b><span>الصحيحة: ${CH.correct[CH.team]}</span></div><div class="challenge-time" id="chTime">${CH.left}</div><div class="box">الوقت المتبقي — 30 ثانية لكل فريق</div><div class="q">${esc(q)}</div><div class="answers">${opts.map((v,i)=>`<button data-answer="${i}">${esc(v)}</button>`).join('')}</div><p>الإجابات الصحيحة: ${CH.correct[CH.team]}</p><button id="skipQ">تخطي السؤال</button>`;
+$.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(CH.locked)return;CH.locked=true;CH.answered[CH.team]++;const chosen=opts[+b.dataset.answer];if(chosen===correct){CH.correct[CH.team]++;b.classList.add('correct');beep(660,880)}else{b.classList.add('wrong');$.querySelectorAll('[data-answer]').forEach(x=>{if(x.textContent===correct)x.classList.add('correct')});beep(260,180)}CH.idx++;setTimeout(()=>{CH.locked=false;if(CH.left>0)showChallengeQuestion()},650)});
+skipQ.onclick=()=>{if(CH.locked)return;CH.idx++;showChallengeQuestion()}}
+function challengeResult(){clearInterval(tick);document.body.classList.add('game-mode');const a=CH.correct[0],b=CH.correct[1],winner=a===b?-1:a>b?0:1;$.innerHTML=`<h1>${winner<0?'تعادل!':'🏆 فاز '+(winner===0?'الفريق الأحمر':'الفريق الأزرق')}</h1><div class="box"><h2>نتيجة تحدي الثلاثين</h2>🔴 الفريق الأحمر: <b>${a}</b> إجابة صحيحة<br>🔵 الفريق الأزرق: <b>${b}</b> إجابة صحيحة<br><small>عدد الأسئلة المجاب عنها: ${CH.answered[0]} مقابل ${CH.answered[1]}</small></div><button class="go" id="retry">إعادة التحدي</button><button id="homeBtn">الرئيسية</button>`;stats.games++;if(winner===0)stats.red++;if(winner===1)stats.blue++;keep('lw-stats',stats);retry.onclick=startChallenge;homeBtn.onclick=home;if(winner>=0){beep(523,659,784,1047);party()}CH=null}
+function bacIntro(){document.body.classList.remove('game-mode');$.innerHTML=`<h2>🎓 مع البكالوريا</h2><div class="box">سيُبنى بنك الأسئلة وفق كتب البكالوريا الرسمية السورية، مع تقسيمه حسب الفرع والمادة والوحدة، وتدرّج الصعوبة.</div><div class="box">اختر الفرع عند تجهيز بنك الكتب:<br>🔵 العلمي<br>🟠 الأدبي</div><a class="go" style="display:block;text-decoration:none" target="_blank" rel="noopener" href="https://curricula.moed.gov.sy/">فتح منصة المناهج الرسمية لوزارة التربية</a><p>لم أضع أسئلة منسوبة للكتب قبل مراجعة ملفاتها؛ حتى لا تظهر أسئلة غير مطابقة للمنهاج.</p><button id="back">رجوع</button>`;back.onclick=home}
+
+const LINK='https://claude.ai/artifact/Y1VXywhpBP974JLbB8KLvJ';
+function share(){$.innerHTML=`<h2>مشاركة اللعبة</h2><div id="qr" style="background:#fff;padding:14px;width:208px;margin:auto"></div>
+<p><a class="go" style="display:block;padding:10px;border-radius:14px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('العبوا معنا «لمّة وهمّة» '+LINK)}">مشاركة عبر واتساب</a></p><p dir="ltr" style="user-select:all;word-break:break-all">${LINK}</p><button id="back">رجوع</button>`;
+if(window.QRCode)new QRCode(qr,{text:LINK,width:180,height:180});else qr.textContent='الباركود ما تحمّل';back.onclick=elec}
+const save=()=>keep('lw3-game',S);
+const scores=()=>`<div class="row">${[0,1].map(i=>`<div class="team t${i} ${S.turn==i?'on':''}">${esc(S.names[i])}<b>${S.score[i]}</b></div>`).join('')}</div>`;
+const text=k=>{const [c,l,i]=k.split('-');return Q[c][l][i]};
+function board(){document.body.classList.add('game-mode');clearInterval(tick);S.cur=null;save();if(S.cells.every(x=>x.w!==null))return S.score[0]==S.score[1]&&!S.tie?tie():end();
+let h=scores()+`<p>الدور على ${esc(S.names[S.turn])}</p><div class="board" style="grid-template-columns:repeat(${S.cats.length},1fr)">`+S.cats.map(c=>`<strong>${CATS[c]}</strong>`).join('');
+for(let l=0;l<3;l++)for(let n=0;n<2;n++)for(const c of S.cats){const i=S.cells.findIndex(x=>x.c==c&&x.l==l&&x.n==n),w=S.cells[i].w;h+=`<button data-i="${i}" class="${w>=0&&w!==null?'w'+w:''}" ${w!==null?'disabled':''}>${PTS[l]}</button>`}
+$.innerHTML=h+'</div><button id="quit">لعبة جديدة</button>';
+$.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>open(+b.dataset.i));
+let sure=false;quit.onclick=()=>{if(sure)home();else{sure=true;quit.textContent='اكبس كمان مرة للتأكيد'}}}
+function open(i){const x=S.cells[i];used.push(x.k);keep('lw-used',used);S.cur={i,left:SEC[x.l],dbl:false,hint:false,two:false,paused:false};save();beep(520,660,880);ask()}
+function tie(){document.body.classList.add('game-mode');S.tie=true;save();$.innerHTML=scores()+'<div class="q">تعادل! سؤال السرعة: أسرع فريق بيجاوب صح بيربح</div><button class="go" id="t">اعرض السؤال</button>';
+t.onclick=()=>{const [q,a]=mix(Q.flat(2))[0];$.innerHTML=`<div class="q">${q}</div><button class="go" id="r">إظهار الجواب</button>`;r.onclick=()=>{$.innerHTML=`<div class="q">${q}<br><b>${a}</b></div><div class="row">${[0,1].map(i=>`<button data-w="${i}">${esc(S.names[i])}</button>`).join('')}</div>`;$.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.score[b.dataset.w]+=200;end()})}}}
+function ask(){document.body.classList.add('game-mode');clearInterval(tick);const C=S.cur,x=S.cells[C.i],[q,a]=text(x.k),me=S.turn;
+$.innerHTML=scores()+`<p>${CATS[x.c]}، ${PTS[x.l]} نقطة${C.dbl?' (دبل)':''}</p><div class="q">${q}</div><div class="time" id="time"></div>
+${C.hint?`<p>تلميح: بيبدأ بـ«${a[0]}» وعدد رموزه ${[...a.replace(/ /g,'')].length}</p>`:''}${C.two?'<p>إلكم محاولتين</p>':''}
+<div class="row"><button id="pause" aria-label="${C.paused?'استئناف':'إيقاف'}">${C.paused?'▶️':'⏸️'}</button><button id="reset" aria-label="ضبط المؤقت">🔄</button></div>
+<div class="row">${S.help[me].map(k=>`<button data-h="${k}">${HELP[k]}</button>`).join('')}</div><button class="go" id="show">إظهار الجواب</button>`;
+const paint=()=>{time.textContent=C.left;time.classList.toggle('low',C.left<=5)};paint();
+if(!C.paused)tick=setInterval(()=>{if(!C.left)return clearInterval(tick);C.left--;paint();save();if(C.left<=5)beep(C.left?880:220)},1000);
+pause.onclick=()=>{C.paused=!C.paused;save();ask()};
+reset.onclick=()=>{C.left=SEC[x.l];save();ask()};
+$.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const k=b.dataset.h;
+if(k=='swap'){const free=Q[x.c][x.l].map((_,i)=>x.c+'-'+x.l+'-'+i).filter(y=>!used.includes(y)&&!S.cells.some(z=>z.k==y));if(!free.length){b.textContent='ما في سؤال بديل';b.disabled=true;return}x.k=mix(free)[0];used.push(x.k);keep('lw-used',used);C.left=SEC[x.l];C.hint=false}
+if(k=='call')C.paused=true;else if(k!='swap')C[k]=true;
+S.help[me]=S.help[me].filter(y=>y!=k);save();ask()});
+show.onclick=()=>{clearInterval(tick);const val=i=>PTS[x.l]*(C.dbl&&i==me?2:1);
+$.innerHTML=scores()+`<div class="q">${q}<br><b>${a}</b></div><p>مين جاوب صح؟</p><div class="row">${[0,1].map(i=>`<button data-w="${i}">${esc(S.names[i])} +${val(i)}</button>`).join('')}<button data-w="-1">ولا حدا</button></div>`;
+$.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;x.w=w;if(w>=0){S.score[w]+=val(w);beep(523,659,784);party()}else beep(300,200);S.turn=1-me;board()})}}
+function end(){document.body.classList.add('game-mode');const [r,b]=S.score,w=r==b?-1:r>b?0:1;stats.games++;if(w==0)stats.red++;if(w==1)stats.blue++;keep('lw-stats',stats);keep('lw3-game',0);
+const n=i=>S.cells.filter(c=>c.w===i).length;
+$.innerHTML=`<h1>${w<0?'تعادل':'مبروك<br>'+esc(S.names[w])}</h1>${scores()}<div class="box">${[0,1].map(i=>esc(S.names[i])+': '+n(i)+' أسئلة صح').join('<br>')}</div><button class="go" id="again">جولة جديدة</button>`;S=null;beep(523,659,784,1047);party();again.onclick=home}
+const resume=()=>S?(S.cur?(S.cur.paused=true,ask()):board()):home();
+const emblem=`<svg viewBox="0 0 300 270" style="width:100%;max-width:230px" role="img" aria-label="شعار لمّة وهمّة"><circle cx="105" cy="125" r="95" fill="var(--a)" opacity=".85"/><circle cx="195" cy="145" r="95" fill="var(--b)" opacity=".8"/><g transform="rotate(-7 150 135)" text-anchor="middle" font-weight="800" font-size="88" fill="#fff6e0" stroke="#241644" stroke-width="9" paint-order="stroke" font-family="'Baloo Bhaijaan 2',sans-serif"><text x="172" y="120">لمّة</text><text x="128" y="210" fill="#ffc53d">وهمّة</text></g></svg>`;
+function cover(){document.body.classList.remove('game-mode');$.innerHTML=emblem+'<p style="font-size:1.3rem">سهرتكم بتحلى بالتحدّي</p><button class="go" id="enter">دخول</button>';enter.onclick=()=>{beep(523,659,784);load('lw-user','')?resume():signin()}}
+function signin(){document.body.classList.remove('game-mode');$.innerHTML=emblem+'<p>أهلاً فيك! شو اسمك؟</p><input id="me" maxlength="18" aria-label="اسمك" placeholder="اكتب اسمك"><button class="go" id="ok">يلا نلعب</button>';ok.onclick=()=>{const v=me.value.trim();if(!v){me.focus();return}keep('lw-user',v);resume()}}
+resume();
+</script></body></html>
